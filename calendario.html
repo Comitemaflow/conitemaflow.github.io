@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -94,16 +95,83 @@
   <div class="card">
 
     <img
+      id="imagenCalendario"
       class="calendario"
-      src="/conitemaflow.github.io/IMG-20260210-WA0001_edit_77209796514259.jpg"
-      alt="Calendario Laboral Maflow 2026"
+      src="IMG-20260210-WA0001_edit_77209796514259.jpg"
+      alt="Calendario laboral Maflow"
     >
 
-    
+    <div class="nota">
+      Calendario laboral de la empresa.
+    </div>
 
   </div>
 
 </main>
+
+<script>
+  const SUPABASE_URL =
+    "https://gyfzbpvxpklgoxrhvonm.supabase.co";
+
+  const SUPABASE_KEY =
+    "sb_publishable_Jwx0bD9qPWvaWYiSmlPHZg_U3OlXsbX";
+
+  async function cargarCalendario() {
+    const imagen = document.getElementById("imagenCalendario");
+
+    try {
+      const respuesta = await fetch(
+        SUPABASE_URL +
+        "/rest/v1/comite_imagenes" +
+        "?select=url,ruta" +
+        "&tipo=eq.calendario" +
+        "&activo=eq.true" +
+        "&order=created_at.desc" +
+        "&limit=1",
+        {
+          headers: {
+            "apikey": SUPABASE_KEY,
+            "Authorization": "Bearer " + SUPABASE_KEY
+          },
+          cache: "no-store"
+        }
+      );
+
+      if (!respuesta.ok) {
+        throw new Error("No se pudo consultar el calendario");
+      }
+
+      const datos = await respuesta.json();
+
+      if (!datos || datos.length === 0) {
+        return;
+      }
+
+      const registro = datos[0];
+      let direccion = registro.url;
+
+      if (!direccion && registro.ruta) {
+        direccion =
+          SUPABASE_URL +
+          "/storage/v1/object/public/documentos/" +
+          registro.ruta
+            .split("/")
+            .map(encodeURIComponent)
+            .join("/");
+      }
+
+      if (direccion) {
+        imagen.src = direccion;
+      }
+
+    } catch (error) {
+      console.error("Error al cargar el calendario:", error);
+      // Se conserva la imagen de respaldo.
+    }
+  }
+
+  cargarCalendario();
+</script>
 
 </body>
 </html>
