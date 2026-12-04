@@ -37,10 +37,10 @@ main{max-width:700px;margin:auto;padding:18px}.volver,.boton{display:block;text-
 </div>
 <div class="card">
 <h2>💶 Salarios</h2><div class="año">Tabla salarial 2026</div>
-<img class="salario" src="/conitemaflow.github.io/IMG_20260907_190324.jpg" alt="Tabla salarial 2026" onclick="ampliarTabla()" style="cursor:zoom-in;">
+<img id="imagenTablas" class="salario" src="/conitemaflow.github.io/IMG_20260907_190324.jpg" alt="Tabla salarial 2026" onclick="ampliarTabla()" style="cursor:zoom-in;">
 </div>
 </main>
-<div id="visorTabla" class="visor-tabla" onclick="cerrarTabla()"><span class="cerrar" onclick="cerrarTabla()">✕</span><img src="/conitemaflow.github.io/IMG_20260907_190324.jpg" alt="Tabla salarial ampliada"></div>
+<div id="visorTabla" class="visor-tabla" onclick="cerrarTabla()"><span class="cerrar" onclick="cerrarTabla()">✕</span><img id="imagenTablasAmpliada" src="/conitemaflow.github.io/IMG_20260907_190324.jpg" alt="Tabla salarial ampliada"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://gyfzbpvxpklgoxrhvonm.supabase.co";
@@ -51,7 +51,6 @@ function cerrarTabla(){document.getElementById("visorTabla").style.display="none
 
 function cargarLicencias(){
  const contenedor=document.getElementById("lista-licencias");
-
  contenedor.innerHTML=`
   <div class="documento-pdf">
    <h3>Licencias retribuidas</h3>
@@ -64,7 +63,18 @@ function cargarLicencias(){
  `;
 }
 
+async function cargarTablas(){
+ const {data,error}=await supabaseClient.from("comite_imagenes")
+  .select("url").eq("tipo","tablas").eq("activo",true).limit(1).maybeSingle();
+ if(!error && data && data.url){
+  const url=data.url+"?v="+Date.now();
+  document.getElementById("imagenTablas").src=url;
+  document.getElementById("imagenTablasAmpliada").src=url;
+ }
+}
+
 cargarLicencias();
+cargarTablas();
 </script>
 </body>
 </html>
