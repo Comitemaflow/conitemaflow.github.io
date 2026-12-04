@@ -302,9 +302,21 @@
 
 </div>
 
-    <button onclick="alert('Próximamente podrás actualizar el calendario.')">
-      📅 Gestionar calendario
-    </button>
+    <div style="margin-top:20px;padding:15px;background:#eff6ff;border-radius:12px;">
+      <h3 style="color:#075985;margin-top:0;">📅 Actualizar calendario de la empresa</h3>
+      <p>Sube la imagen del calendario. Solo se sustituirá el calendario de su sección pública.</p>
+      <input id="calendarioArchivo" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" style="width:100%;padding:10px;background:white;border-radius:10px;">
+      <button onclick="actualizarImagenSeccion('calendario')">📤 Actualizar calendario</button>
+      <div id="mensajeCalendario" style="margin-top:12px;padding:10px;border-radius:10px;background:#dbeafe;display:none;"></div>
+    </div>
+
+    <div style="margin-top:15px;padding:15px;background:#f0fdf4;border-radius:12px;">
+      <h3 style="color:#166534;margin-top:0;">📊 Actualizar tablas de Convenio y licencias</h3>
+      <p>Sube la nueva imagen de las tablas salariales. No modificará el calendario de la empresa.</p>
+      <input id="tablasArchivo" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" style="width:100%;padding:10px;background:white;border-radius:10px;">
+      <button onclick="actualizarImagenSeccion('tablas')" style="background:#166534;">📤 Actualizar tablas</button>
+      <div id="mensajeTablas" style="margin-top:12px;padding:10px;border-radius:10px;background:#dcfce7;display:none;"></div>
+    </div>
 
   </div>
 
@@ -632,6 +644,7 @@ async function cargarDocumentos() {
     await supabaseClient
       .from("documentos")
       .select("*")
+      .eq("categoria", "prevencion")
       .order(
         "created_at",
         { ascending: false }
@@ -1072,7 +1085,8 @@ async function borrarDocumento(
     await supabaseClient
       .from("documentos")
       .delete()
-      .eq("id", id);
+      .eq("id", id)
+      .eq("categoria", "prevencion");
 
 
   if (error) {
@@ -1268,6 +1282,96 @@ async function subirComiteEmpresa() {
     "comiteSeguridadArchivo"
   ).value = "";
 }
+/* =====================================
+   ACTUALIZAR CALENDARIO Y TABLAS
+===================================== */
+async function actualizarImagenSeccion(tipo) {
+  const esCalendario = tipo === "calendario";
+  const input = document.getElementById(esCalendario ? "calendarioArchivo" : "tablasArchivo");
+  const mensaje = document.getElementById(esCalendario ? "mensajeCalendario" : "mensajeTablas");
+  const nombre = esCalendario ? "Calendario de la empresa" : "Tablas de Convenio y licencias";
+  const archivo = input.files[0];
+
+  mensaje.style.display = "block";
+  if (!archivo) {
+    mensaje.innerText = "⚠️ Selecciona primero una imagen.";
+    return;
+  }
+
+  const tiposPermitidos = ["image/jpeg", "image/png", "image/webp"];
+  if (!tiposPermitidos.includes(archivo.type)) {
+    mensaje.innerText = "⚠️ Solo se permiten imágenes JPG, PNG o WEBP.";
+    return;
+  }
+
+  mensaje.innerText = "⏳ Subiendo la nueva imagen...";
+  const nombreSeguro = archivo.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const ruta = `comite/${tipo}_` + Date.now() + "_" + nombreSeguro;
+
+  const { error: errorSubida } = await supabaseClient.storage
+    .from("documentos")
+    .upload(ruta, archivo, {
+      upsert: false,
+      contentType: archivo.type
+    });
+
+  if (errorSubida) {
+    console.error(errorSubida);
+    mensaje.innerText = "❌ No se ha podido subir la imagen. No se ha cambiado el contenido anterior.";
+    return;
+  }
+
+  const { data: urlData } = supabaseClient.storage
+    .from("documentos")
+    .getPublicUrl(ruta);
+  const url = urlData.publicUrl;
+
+  const { data: anteriores, error: errorConsulta } = await supabaseClient
+    .from("comite_imagenes")
+    .select("id,ruta")
+    .eq("tipo", tipo)
+    .limit(1);
+
+  if (errorConsulta) {
+    console.error(errorConsulta);
+    await supabaseClient.storage.from("documentos").remove([ruta]);
+    mensaje.innerText = "❌ No se ha podido localizar el registro anterior. No se ha cambiado el contenido.";
+    return;
+  }
+
+  let errorBD;
+  if (anteriores && anteriores.length > 0) {
+    const { error } = await supabaseClient
+      .from("comite_imagenes")
+      .update({ nombre, ruta, url, activo: true })
+      .eq("id", anteriores[0].id);
+    errorBD = error;
+  } else {
+    const { error } = await supabaseClient
+      .from("comite_imagenes")
+      .insert({ tipo, nombre, ruta, url, activo: true });
+    errorBD = error;
+  }
+
+  if (errorBD) {
+    console.error(errorBD);
+    await supabaseClient.storage.from("documentos").remove([ruta]);
+    mensaje.innerText = "❌ No se ha podido guardar el cambio. Se conserva el contenido anterior.";
+    return;
+  }
+
+  // El archivo anterior se elimina solo después de guardar correctamente el nuevo.
+  if (anteriores && anteriores.length > 0 && anteriores[0].ruta) {
+    const { error: errorBorrado } = await supabaseClient.storage
+      .from("documentos")
+      .remove([anteriores[0].ruta]);
+    if (errorBorrado) console.warn("La imagen antigua no se pudo borrar:", errorBorrado);
+  }
+
+  input.value = "";
+  mensaje.innerText = `✅ ${nombre} actualizado correctamente.`;
+}
+
 async function cerrarSesion() {
 
   await supabaseClient.auth.signOut();
