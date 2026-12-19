@@ -311,11 +311,27 @@
     </div>
 
     <div style="margin-top:15px;padding:15px;background:#f0fdf4;border-radius:12px;">
-      <h3 style="color:#166534;margin-top:0;">📊 Actualizar tablas de Convenio y licencias</h3>
-      <p>Sube la nueva imagen de las tablas salariales. No modificará el calendario de la empresa.</p>
+      <h3 style="color:#166534;margin-top:0;">📊 Actualizar tablas salariales</h3>
+      <p>Sube la nueva imagen de las tablas salariales. No modificará el convenio ni las licencias.</p>
       <input id="tablasArchivo" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" style="width:100%;padding:10px;background:white;border-radius:10px;">
       <button onclick="actualizarImagenSeccion('tablas')" style="background:#166534;">📤 Actualizar tablas</button>
       <div id="mensajeTablas" style="margin-top:12px;padding:10px;border-radius:10px;background:#dcfce7;display:none;"></div>
+    </div>
+
+    <div style="margin-top:15px;padding:15px;background:#eff6ff;border-radius:12px;">
+      <h3 style="color:#075985;margin-top:0;">📕 Actualizar convenio colectivo</h3>
+      <p>Sube el nuevo convenio en PDF. Sustituirá el documento anterior en la página pública de Convenio.</p>
+      <input id="convenioArchivo" type="file" accept="application/pdf,.pdf" style="width:100%;padding:10px;background:white;border-radius:10px;">
+      <button onclick="actualizarDocumentoFijo('convenio')">📤 Actualizar convenio</button>
+      <div id="mensajeConvenio" style="margin-top:12px;padding:10px;border-radius:10px;background:#dbeafe;display:none;"></div>
+    </div>
+
+    <div style="margin-top:15px;padding:15px;background:#fdf2f8;border-radius:12px;">
+      <h3 style="color:#9d174d;margin-top:0;">📝 Actualizar licencias y permisos</h3>
+      <p>Sube el documento actualizado de licencias y permisos. Puedes utilizar PDF, JPG o PNG.</p>
+      <input id="licenciasArchivo" type="file" accept="application/pdf,image/jpeg,image/png,.pdf,.jpg,.jpeg,.png" style="width:100%;padding:10px;background:white;border-radius:10px;">
+      <button onclick="actualizarDocumentoFijo('licencias')" style="background:#9d174d;">📤 Actualizar licencias</button>
+      <div id="mensajeLicencias" style="margin-top:12px;padding:10px;border-radius:10px;background:#fce7f3;display:none;"></div>
     </div>
 
   </div>
@@ -1370,6 +1386,117 @@ async function actualizarImagenSeccion(tipo) {
 
   input.value = "";
   mensaje.innerText = `✅ ${nombre} actualizado correctamente.`;
+}
+
+
+/* =====================================
+   ACTUALIZAR CONVENIO Y LICENCIAS
+   Cada categoría mantiene un único documento publicado.
+===================================== */
+async function actualizarDocumentoFijo(tipo) {
+  const esConvenio = tipo === "convenio";
+  const input = document.getElementById(esConvenio ? "convenioArchivo" : "licenciasArchivo");
+  const mensaje = document.getElementById(esConvenio ? "mensajeConvenio" : "mensajeLicencias");
+  const nombre = esConvenio ? "Convenio colectivo" : "Licencias y permisos";
+  const archivo = input.files[0];
+
+  mensaje.style.display = "block";
+
+  if (!archivo) {
+    mensaje.innerText = "⚠️ Selecciona primero el documento.";
+    return;
+  }
+
+  const permitidos = esConvenio
+    ? ["application/pdf"]
+    : ["application/pdf", "image/jpeg", "image/png"];
+
+  const extension = archivo.name.toLowerCase();
+  const extensionValida = esConvenio
+    ? extension.endsWith(".pdf")
+    : [".pdf", ".jpg", ".jpeg", ".png"].some(ext => extension.endsWith(ext));
+
+  if (!extensionValida || (archivo.type && !permitidos.includes(archivo.type))) {
+    mensaje.innerText = esConvenio
+      ? "⚠️ El convenio debe estar en formato PDF."
+      : "⚠️ Las licencias deben estar en PDF, JPG o PNG.";
+    return;
+  }
+
+  mensaje.innerText = "⏳ Subiendo el nuevo documento...";
+  const nombreSeguro = archivo.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const ruta = "documentos_fijos/" + tipo + "_" + Date.now() + "_" + nombreSeguro;
+
+  const { error: errorSubida } = await supabaseClient.storage
+    .from("documentos")
+    .upload(ruta, archivo, {
+      upsert: false,
+      contentType: archivo.type || (esConvenio ? "application/pdf" : "application/octet-stream")
+    });
+
+  if (errorSubida) {
+    console.error(errorSubida);
+    mensaje.innerText = "❌ No se ha podido subir el documento. El anterior sigue publicado.";
+    return;
+  }
+
+  const { data: urlData } = supabaseClient.storage
+    .from("documentos")
+    .getPublicUrl(ruta);
+  const url = urlData.publicUrl;
+
+  const { data: anteriores, error: errorConsulta } = await supabaseClient
+    .from("documentos")
+    .select("id,ruta")
+    .eq("categoria", tipo);
+
+  if (errorConsulta) {
+    console.error(errorConsulta);
+    await supabaseClient.storage.from("documentos").remove([ruta]);
+    mensaje.innerText = "❌ No se ha podido consultar el documento anterior. No se ha cambiado nada.";
+    return;
+  }
+
+  const { error: errorBD } = await supabaseClient
+    .from("documentos")
+    .insert({
+      nombre: nombre,
+      ruta: ruta,
+      url: url,
+      categoria: tipo,
+      publicado: true
+    });
+
+  if (errorBD) {
+    console.error(errorBD);
+    await supabaseClient.storage.from("documentos").remove([ruta]);
+    mensaje.innerText = "❌ No se ha podido guardar el documento. El anterior sigue publicado.";
+    return;
+  }
+
+  // El nuevo documento ya está guardado. Ahora se retiran los anteriores.
+  if (anteriores && anteriores.length) {
+    const ids = anteriores.map(doc => doc.id);
+    const rutas = anteriores.map(doc => doc.ruta).filter(Boolean);
+
+    const { error: errorBorradoBD } = await supabaseClient
+      .from("documentos")
+      .delete()
+      .in("id", ids)
+      .eq("categoria", tipo);
+
+    if (errorBorradoBD) {
+      console.warn("El documento nuevo está publicado, pero no se pudieron retirar todos los registros anteriores:", errorBorradoBD);
+    } else if (rutas.length) {
+      const { error: errorBorradoStorage } = await supabaseClient.storage
+        .from("documentos")
+        .remove(rutas);
+      if (errorBorradoStorage) console.warn("No se pudieron eliminar todos los archivos anteriores:", errorBorradoStorage);
+    }
+  }
+
+  input.value = "";
+  mensaje.innerText = "✅ " + nombre + " actualizado correctamente.";
 }
 
 async function cerrarSesion() {
