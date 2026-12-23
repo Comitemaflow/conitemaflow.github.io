@@ -3,77 +3,107 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Convenio y licencias - Maflow</title>
+<title>Convenio colectivo - Maflow</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6f9;color:#222}
-header{background:linear-gradient(135deg,#075985,#0284c7);color:#fff;padding:25px 20px;text-align:center}header h1{margin:0;font-size:23px}header p{margin:8px 0 0;opacity:.9}
-main{max-width:700px;margin:auto;padding:18px}.volver,.boton{display:block;text-decoration:none;text-align:center;background:#075985;color:#fff;padding:13px;border-radius:12px;font-weight:bold}.volver{margin-bottom:15px}
-.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:15px;box-shadow:0 3px 12px rgba(0,0,0,.08)}.card h2{margin:0 0 12px;font-size:19px;color:#075985}
-.dato{background:#f8fafc;border-radius:12px;padding:12px;margin:8px 0;line-height:1.4;font-size:14px}.salario{width:100%;height:auto;display:block;border-radius:10px}.año{font-size:15px;font-weight:bold;margin-bottom:10px;color:#075985}.intro{font-size:14px;color:#64748b;margin:-4px 0 15px;line-height:1.4}
-.estado-pdf{font-size:14px;color:#475569;line-height:1.5}.documento-pdf{margin:14px 0 20px;padding:12px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc}.documento-pdf h3{margin:0 0 10px;color:#075985;font-size:16px}
-.documento-pdf iframe{display:block;width:100%;height:65vh;min-height:420px;border:0;border-radius:8px;background:#fff}.acciones-pdf{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.acciones-pdf a{flex:1;min-width:130px;text-decoration:none;text-align:center;background:#075985;color:white;padding:11px;border-radius:10px;font-weight:bold;font-size:14px}
-.visor-tabla{display:none;position:fixed;inset:0;width:100%;height:100%;background:rgba(0,0,0,.92);z-index:9999;overflow:auto;padding:20px;align-items:center;justify-content:center}.visor-tabla img{width:100%;height:auto;max-width:1200px}.cerrar{position:fixed;top:12px;right:16px;color:#fff;font-size:30px;font-weight:bold;cursor:pointer;z-index:10000}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6f9;color:#222}
+header{background:linear-gradient(135deg,#075985,#0284c7);color:#fff;padding:25px 20px;text-align:center}
+header h1{margin:0;font-size:23px}
+header p{margin:8px 0 0;opacity:.9}
+main{max-width:700px;margin:auto;padding:18px}
+.volver,.boton{display:block;text-decoration:none;text-align:center;background:#075985;color:#fff;padding:13px;border-radius:12px;font-weight:bold}
+.volver{margin-bottom:15px}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:15px;box-shadow:0 3px 12px rgba(0,0,0,.08)}
+.card h2{margin:0 0 12px;font-size:19px;color:#075985}
+.intro{font-size:14px;color:#64748b;margin:-4px 0 15px;line-height:1.4}
+.estado-pdf{font-size:14px;color:#475569;line-height:1.5}
+.documento-pdf{margin:14px 0 20px;padding:12px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc}
+.documento-pdf h3{margin:0 0 10px;color:#075985;font-size:16px}
+.documento-pdf iframe{display:block;width:100%;height:65vh;min-height:420px;border:0;border-radius:8px;background:#fff}
+.acciones-pdf{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acciones-pdf a{flex:1;min-width:130px;text-decoration:none;text-align:center;background:#075985;color:white;padding:11px;border-radius:10px;font-weight:bold;font-size:14px}
+.dato{background:#f8fafc;border-radius:12px;padding:12px;margin:8px 0;line-height:1.4;font-size:14px}
+.salario{width:100%;height:auto;display:block;border-radius:10px;cursor:zoom-in}
+.año{font-size:15px;font-weight:bold;margin-bottom:10px;color:#075985}
+.visor-tabla{display:none;position:fixed;inset:0;width:100%;height:100%;background:rgba(0,0,0,.92);z-index:9999;overflow:auto;padding:20px;align-items:center;justify-content:center}
+.visor-tabla img{width:100%;height:auto;max-width:1200px}
+.cerrar{position:fixed;top:12px;right:16px;color:#fff;font-size:30px;font-weight:bold;cursor:pointer;z-index:10000}
 </style>
 </head>
 <body>
-<header><h1>📄 Convenio y licencias</h1><p>Comité de Empresa Maflow</p></header>
+<header><h1>📕 Convenio colectivo</h1><p>Comité de Empresa Maflow</p></header>
 <main>
 <a class="volver" href="index.html">← Volver a la página principal</a>
+
 <div class="card">
-<h2>📕 Convenio colectivo 2025-2028</h2>
-<p>Consulta el texto completo del Convenio Colectivo para la Industria Siderometalúrgica de Cantabria 2025-2028.</p>
-<a class="boton" href="leer-convenio.html">📖 Leer convenio completo</a>
+<h2>📄 Convenio colectivo 2025-2028</h2>
+<p class="intro">Consulta el texto completo del Convenio Colectivo para la Industria Siderometalúrgica de Cantabria 2025-2028.</p>
+<div id="documento-convenio" class="estado-pdf">Cargando convenio...</div>
 </div>
+
 <div class="card">
-<h2>📝 Licencias retribuidas</h2>
-<p class="intro">Consulta los documentos PDF de licencias y permisos publicados por el Comité de Empresa.</p>
-<div id="lista-licencias" class="estado-pdf">Cargando documentos de licencias...</div>
+<h2>📝 Licencias retribuidas y permisos</h2>
+<p>Consulta el documento actualizado de licencias y permisos del Comité de Empresa.</p>
+<a class="boton" href="licencias.html">📖 Consultar licencias y permisos</a>
 </div>
+
 <div class="card">
 <h2>🏖️ Vacaciones</h2>
 <div class="dato"><strong>Duración:</strong><br>30 días naturales o 26 días laborables.</div>
 <div class="dato"><strong>📅 Vacaciones continuadas:</strong><br>Al menos 21 días naturales consecutivos.</div>
 <div class="dato"><strong>📢 Planificación:</strong><br>El periodo de vacaciones debe comunicarse con la antelación establecida en el convenio.</div>
 </div>
+
 <div class="card">
-<h2>💶 Salarios</h2><div class="año">Tabla salarial 2026</div>
-<img id="imagenTablas" class="salario" src="/conitemaflow.github.io/IMG_20260907_190324.jpg" alt="Tabla salarial 2026" onclick="ampliarTabla()" style="cursor:zoom-in;">
+<h2>💶 Salarios</h2>
+<div class="año">Tabla salarial 2026</div>
+<img id="imagenTablas" class="salario" src="/conitemaflow.github.io/IMG_20260907_190324.jpg" alt="Tabla salarial 2026" onclick="ampliarTabla()">
 </div>
 </main>
 <div id="visorTabla" class="visor-tabla" onclick="cerrarTabla()"><span class="cerrar" onclick="cerrarTabla()">✕</span><img id="imagenTablasAmpliada" src="/conitemaflow.github.io/IMG_20260907_190324.jpg" alt="Tabla salarial ampliada"></div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://gyfzbpvxpklgoxrhvonm.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Jwx0bD9qPWvaWYiSmlPHZg_U3OlXsbX";
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
 function ampliarTabla(){document.getElementById("visorTabla").style.display="flex"}
 function cerrarTabla(){document.getElementById("visorTabla").style.display="none"}
 
-function cargarLicencias(){
- const contenedor=document.getElementById("lista-licencias");
- contenedor.innerHTML=`
-  <div class="documento-pdf">
-   <h3>Licencias retribuidas</h3>
-   <img
-    src="https://gyfzbpvxpklgoxrhvonm.supabase.co/storage/v1/object/public/documentos/Licencias/permisos%20retribuidos.jpg"
-    alt="Permisos retribuidos por motivos familiares"
-    style="width:100%;height:auto;display:block;border-radius:10px;"
-   >
-  </div>
- `;
+async function cargarConvenio(){
+  const contenedor = document.getElementById("documento-convenio");
+  const {data,error} = await supabaseClient.from("documentos")
+    .select("nombre,url,ruta").eq("categoria","convenio")
+    .eq("publicado",true).order("created_at",{ascending:false}).limit(1).maybeSingle();
+
+  if(!error && data && data.url){
+    const url = data.url + (data.url.includes("?") ? "&" : "?") + "v=" + Date.now();
+    contenedor.innerHTML = `
+      <div class="documento-pdf">
+        <h3>${data.nombre || "Convenio colectivo"}</h3>
+        <iframe src="${url}#toolbar=1" title="Convenio colectivo"></iframe>
+        <div class="acciones-pdf">
+          <a href="${url}" target="_blank" rel="noopener">📄 Abrir PDF</a>
+        </div>
+      </div>`;
+  } else {
+    contenedor.innerHTML = `
+      <p>El convenio actualizado todavía no se ha publicado desde la Zona privada.</p>
+      <a class="boton" href="leer-convenio.html">📖 Consultar convenio disponible</a>`;
+  }
 }
 
 async function cargarTablas(){
- const {data,error}=await supabaseClient.from("comite_imagenes")
-  .select("url").eq("tipo","tablas").eq("activo",true).limit(1).maybeSingle();
- if(!error && data && data.url){
-  const url=data.url+"?v="+Date.now();
-  document.getElementById("imagenTablas").src=url;
-  document.getElementById("imagenTablasAmpliada").src=url;
- }
+  const {data,error} = await supabaseClient.from("comite_imagenes")
+    .select("url").eq("tipo","tablas").eq("activo",true).limit(1).maybeSingle();
+  if(!error && data && data.url){
+    const url=data.url+"?v="+Date.now();
+    document.getElementById("imagenTablas").src=url;
+    document.getElementById("imagenTablasAmpliada").src=url;
+  }
 }
-
-cargarLicencias();
+cargarConvenio();
 cargarTablas();
 </script>
 </body>
