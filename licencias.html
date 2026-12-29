@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Licencias y permisos - Comité Maflow</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6f9;color:#222}
+header{background:linear-gradient(135deg,#075985,#0284c7);color:#fff;padding:25px 20px;text-align:center}
+header h1{margin:0;font-size:23px}
+header p{margin:8px 0 0;opacity:.9}
+main{max-width:850px;margin:auto;padding:18px}
+.volver,.accion{display:block;text-decoration:none;text-align:center;background:#075985;color:#fff;padding:13px;border-radius:12px;font-weight:bold}
+.volver{margin-bottom:15px}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:15px;box-shadow:0 3px 12px rgba(0,0,0,.08)}
+.card h2{margin:0 0 12px;font-size:19px;color:#075985}
+.intro,.estado{font-size:14px;color:#475569;line-height:1.5}
+.documento{margin:14px 0;padding:12px;border:1px solid #e2e8f0;border-radius:14px;background:#f8fafc}
+.documento h3{margin:0 0 10px;color:#075985;font-size:16px;overflow-wrap:anywhere}
+.documento iframe{display:block;width:100%;height:70vh;min-height:420px;border:0;border-radius:8px;background:#fff}
+.documento img{display:block;width:100%;height:auto;border-radius:8px}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acciones a{flex:1;min-width:130px;text-decoration:none;text-align:center;background:#075985;color:#fff;padding:11px;border-radius:10px;font-weight:bold;font-size:14px}
+.fallback{display:block;width:100%;height:auto;border-radius:10px;margin-top:12px}
+@media(max-width:480px){main{padding:12px}.card{padding:14px}.documento iframe{min-height:360px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>📝 Licencias retribuidas y permisos</h1>
+  <p>Comité de Empresa Maflow</p>
+</header>
+<main>
+  <a class="volver" href="convenio.html">← Volver a Convenio y licencias</a>
+  <section class="card">
+    <h2>Licencias retribuidas y permisos</h2>
+    <p class="intro">Consulta los documentos actualizados de licencias y permisos publicados por el Comité de Empresa.</p>
+    <div id="lista-licencias" class="estado" aria-live="polite">Cargando documentos...</div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+
+const SUPABASE_URL = "https://gyfzbpvxpklgoxrhvonm.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Jwx0bD9qPWvaWYiSmlPHZg_U3OlXsbX";
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const IMAGEN_ANTERIOR = "https://gyfzbpvxpklgoxrhvonm.supabase.co/storage/v1/object/public/documentos/Licencias/permisos%20retribuidos.jpg";
+
+function crearEnlace(url, texto) {
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.target = "_blank";
+  enlace.rel = "noopener noreferrer";
+  enlace.textContent = texto;
+  return enlace;
+}
+
+function mostrarDocumento(contenedor, documento) {
+  const tarjeta = document.createElement("article");
+  tarjeta.className = "documento";
+
+  const titulo = document.createElement("h3");
+  titulo.textContent = documento.nombre || "Documento de licencias y permisos";
+  tarjeta.appendChild(titulo);
+
+  const url = documento.url || documento.ruta;
+  if (!url) {
+    const aviso = document.createElement("p");
+    aviso.textContent = "Este documento no tiene una dirección disponible.";
+    tarjeta.appendChild(aviso);
+    contenedor.appendChild(tarjeta);
+    return;
+  }
+
+  const nombre = (documento.nombre || "").toLowerCase();
+  const esImagen = /\.(jpg|jpeg|png|webp)(?:[?#].*)?$/.test(url.toLowerCase()) ||
+                   /\.(jpg|jpeg|png|webp)$/.test(nombre);
+
+  if (esImagen) {
+    const imagen = document.createElement("img");
+    imagen.src = url;
+    imagen.alt = titulo.textContent;
+    imagen.loading = "lazy";
+    tarjeta.appendChild(imagen);
+  } else {
+    const visor = document.createElement("iframe");
+    visor.src = url;
+    visor.title = titulo.textContent;
+    visor.loading = "lazy";
+    tarjeta.appendChild(visor);
+  }
+
+  const acciones = document.createElement("div");
+  acciones.className = "acciones";
+  acciones.appendChild(crearEnlace(url, esImagen ? "Abrir imagen" : "Abrir PDF"));
+  acciones.appendChild(crearEnlace(url, "Descargar documento"));
+  tarjeta.appendChild(acciones);
+  contenedor.appendChild(tarjeta);
+}
+
+async function cargarLicencias() {
+  const contenedor = document.getElementById("lista-licencias");
+  try {
+    const { data, error } = await supabaseClient
+      .from("documentos")
+      .select("nombre,url,ruta,created_at")
+      .eq("categoria", "licencias")
+      .eq("publicado", true)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    contenedor.replaceChildren();
+
+    if (data && data.length > 0) {
+      data.forEach(documento => mostrarDocumento(contenedor, documento));
+      return;
+    }
+
+    const aviso = document.createElement("p");
+    aviso.textContent = "Todavía no hay un documento nuevo publicado. Se muestra el documento disponible anteriormente.";
+    contenedor.appendChild(aviso);
+
+    const tarjeta = document.createElement("article");
+    tarjeta.className = "documento";
+    const titulo = document.createElement("h3");
+    titulo.textContent = "Permisos retribuidos";
+    tarjeta.appendChild(titulo);
+
+    const imagen = document.createElement("img");
+    imagen.className = "fallback";
+    imagen.src = IMAGEN_ANTERIOR;
+    imagen.alt = "Documento anterior de permisos retribuidos";
+    imagen.loading = "lazy";
+    tarjeta.appendChild(imagen);
+    tarjeta.appendChild(document.createElement("br"));
+    tarjeta.appendChild(crearEnlace(IMAGEN_ANTERIOR, "Abrir documento"));
+    contenedor.appendChild(tarjeta);
+  } catch (error) {
+    console.error("Error al cargar licencias:", error);
+    contenedor.textContent = "No se han podido cargar los documentos. Comprueba la conexión e inténtalo de nuevo más tarde.";
+  }
+}
+
+cargarLicencias();
+</script>
+</body>
+</html>
