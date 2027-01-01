@@ -72,6 +72,7 @@ async function cargarConvenio(){
     .eq("publicado",true).order("created_at",{ascending:false}).limit(1).maybeSingle();
 
   if(!error && data && data.url){
+    const visorPdfJs = "https://mozilla.github.io/pdf.js/web/viewer.html?file=" + encodeURIComponent(data.url);
     const tarjeta = document.createElement("div");
     tarjeta.className = "documento-pdf";
     const titulo = document.createElement("h3");
@@ -79,7 +80,7 @@ async function cargarConvenio(){
     tarjeta.appendChild(titulo);
 
     const visor = document.createElement("iframe");
-    visor.src = data.url + "#toolbar=1&navpanes=0";
+    visor.src = visorPdfJs;
     visor.title = "Lectura del convenio colectivo";
     visor.loading = "lazy";
     visor.setAttribute("allowfullscreen", "");
@@ -90,12 +91,12 @@ async function cargarConvenio(){
     enlace.href = data.url;
     enlace.target = "_blank";
     enlace.rel = "noopener noreferrer";
-    enlace.textContent = "Abrir PDF si no se muestra en el recuadro";
+    enlace.textContent = "Abrir PDF en una página nueva";
     tarjeta.appendChild(enlace);
 
     const aviso = document.createElement("p");
     aviso.className = "aviso-visor";
-    aviso.textContent = "El documento se muestra aquí para poder leerlo sin salir de la página. Si no aparece, utiliza el botón para abrir el PDF.";
+    aviso.textContent = "Si el documento no aparece en el recuadro, utiliza el botón para abrir el PDF.";
     tarjeta.appendChild(aviso);
     contenedor.replaceChildren(tarjeta);
   } else {
